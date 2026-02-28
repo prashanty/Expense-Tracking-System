@@ -7,10 +7,10 @@ logger = setup_logger("db_helper")
 @contextmanager
 def get_db_cursor(commit=False):
     connection = mysql.connector.connect(
-        host="DB_HOST",
-        user="DB_USER",
-        password="DB_PASS",
-        database="DB_DATABASE",
+        host="localhost",
+        user="root",
+        password="pass123!",
+        database="expense_manager"
     )
 
     if connection.is_connected():
@@ -50,7 +50,7 @@ def delete_expense_for_date(expense_date):
 def fetch_expense_summary(start_date, end_date):
     logger.info(f"Fetching expense summary: start date: {start_date}, end date: {end_date}")
     with get_db_cursor() as cursor:
-        cursor.execute('''SELECT category, SUM(amount) FROM expenses WHERE expense_date BETWEEN %s and %s GROUP BY category;''', (start_date, end_date))
+        cursor.execute('''SELECT category, SUM(amount) as total FROM expenses WHERE expense_date BETWEEN %s and %s GROUP BY category;''', (start_date, end_date))
         data = cursor.fetchall()
         return data
 
