@@ -35,7 +35,7 @@ def analytics_tab():
 
         st.bar_chart(data=df_sorted.set_index("Category")["Percentage"], width=0, height=400, use_container_width=True)
 
-        df_sorted["Total"] = df_sorted["Total"].map("{:,2f}".format)
+        df_sorted["Total"] = df_sorted["Total"].map("{:,.2f}".format)
         df_sorted["Percentage"] = df_sorted["Percentage"].map("{:,.2f}".format)
 
         st.table(df_sorted)
