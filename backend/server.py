@@ -46,3 +46,16 @@ def get_analytics(date_range: DateRange):
         }
 
     return breakdown
+
+@app.post("/analytics_by_months/")
+def get_analytics_by_months(date_range: DateRange):
+    data = db_helper.fetch_expenses_summary_by_months(date_range.start_date, date_range.end_date)
+    if data is None:
+        raise HTTPException(status_code=500, detail="No data found")
+
+    result = {}
+    for row in data:
+        result[row['month']] = {
+            'total': float(row['total'])
+        }
+    return result

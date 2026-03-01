@@ -7,10 +7,10 @@ logger = setup_logger("db_helper")
 @contextmanager
 def get_db_cursor(commit=False):
     connection = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="pass123!",
-        database="expense_manager"
+        host="DB_HOST",
+        user="DB_USER",
+        password="DB_PASS",
+        database="DB_DATABASE"
     )
 
     if connection.is_connected():
@@ -54,6 +54,19 @@ def fetch_expense_summary(start_date, end_date):
         data = cursor.fetchall()
         return data
 
+def fetch_expenses_summary_by_months(start_date, end_date):
+    with get_db_cursor() as cursor:
+        cursor.execute('''
+            SELECT 
+                DATE_FORMAT(expense_date, '%M %Y') as month,
+                SUM(amount) as total
+            FROM expenses
+            WHERE expense_date BETWEEN %s AND %s
+            GROUP BY DATE_FORMAT(expense_date, '%M %Y')
+            ORDER BY MIN(expense_date)
+        ''', (start_date, end_date))
+        return cursor.fetchall()
+
 
 if __name__ == "__main__":
 
@@ -63,3 +76,5 @@ if __name__ == "__main__":
     summary = fetch_expense_summary("2024-08-01", "2024-08-05")
     for expense in summary:
         print(expense)
+    summary_month = fetch_expenses_summary_by_months("2024-08-01", "2024-10-31")
+    print(summary_month)
